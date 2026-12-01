@@ -19,7 +19,8 @@ The `env` section of the service:
   by default.
 * `primary`: the om daemon of the node, as `<addr>@<port>`, its
   `listener.dns_addr` and `listener.dns_port`, `127.0.0.1@953` by default.
-* `image`: the Unbound image.
+* `image`: the Unbound image, by tag and digest: a tag can be pushed again,
+  a digest can not.
 
 Unbound runs as the uid of `listener.dns_uid`, the cluster configuration
 setting it, the user the om daemons serve the zones to beside root, and with
@@ -30,10 +31,29 @@ The om daemons notify Unbound of each change on `listener.dns_notify_port`,
 53 by default: a `port` of another value needs the same value there.
 
 Unbound runs in the host network namespace, unprivileged, with the
-`NET_BIND_SERVICE` capability alone, the only container of the service. Its
+`NET_BIND_SERVICE` capability alone, the only container of the service, on
+a read-only root filesystem, within 256MiB of memory and 64 processes. It
+answers nothing to an address it does not allow, so a spoofed query
+reflects nothing, and drops the queries of a client past 1000 a second. Its
 configuration and the copies of the zones live in a tmpfs of the service, at
 `/srv/{fqdn}`: a copy lives as long as the service runs on the node, through
 restarts and upgrades of the om daemon.
+
+## Trust
+
+Unbound takes the zones from whoever answers on the port of the om daemon,
+`127.0.0.1@953` by default. While the daemon is down, a process binding that
+port serves Unbound zones of its own, until the daemon, back, gives every
+zone a serial past theirs. Only root may bind a port below 1024, a process
+root gives the `NET_BIND_SERVICE` capability, and a container in the host
+network namespace, which needs the root grant: they are trusted with the DNS
+of the node, as with the rest of it, and could as well take the port 53 of
+Unbound while it restarts. Keep `net.ipv4.ip_unprivileged_port_start` above
+the port of the daemon: the daemon says in the `primary_error` of its dns
+status when it is not.
+
+Only root and the user of `listener.dns_uid` may transfer the zones from the
+daemon: they list every name and address of the cluster.
 
 ## Configuration
 
