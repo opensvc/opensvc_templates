@@ -32,7 +32,9 @@ The om daemons notify Unbound of each change on `listener.dns_notify_port`,
 
 Unbound runs in the host network namespace, unprivileged, with the
 `NET_BIND_SERVICE` capability alone, the only container of the service, on
-a read-only root filesystem, within 256MiB of memory and 64 processes. It
+a read-only root filesystem, within 256MiB of memory and 64 processes,
+confined by the profile of the engine: SELinux, the mounts of the tmpfs
+relabelled for the container alone, or AppArmor. It
 answers nothing to an address it does not allow, so a spoofed query
 reflects nothing, and drops the queries of a client past 1000 a second. Its
 configuration and the copies of the zones live in a tmpfs of the service, at
