@@ -1,0 +1,41 @@
+# The part of the Unbound configuration om renders from the cluster data at
+# each start of the service, as the node evaluates it: the addresses of
+# cluster.dns Unbound listens on and answers, the networks of the cluster it
+# answers, and the zones it transfers from the om daemon of its node.
+server:
+{{- range split (ref "dns")}}
+  interface: {{.}}@{{ref "dnsnotifyport"}}
+  access-control: {{.}} allow
+{{- end}}
+{{- range networks}}{{if .network}}
+  access-control: {{.network}} allow
+{{- end}}{{end}}
+  # The built-in local zones of Unbound, as the reserved names and the
+  # reverse zones of the private ranges, 10.in-addr.arpa among them, are
+  # answered before the zones it transfers: a transparent local zone per
+  # cluster zone, the closest to its names, sends their queries on to the
+  # zone transferred.
+  local-zone: "{{ref "dnszone"}}." transparent
+{{- range networks}}{{range .reverse_zones}}
+  local-zone: "{{.}}." transparent
+{{- end}}{{end}}
+
+# The cluster zone and the reverse zones of the cluster networks, transferred
+# from the om daemon of the node, which notifies each change. The copies live
+# in the tmpfs of the service.
+auth-zone:
+  name: "{{ref "dnszone"}}."
+  primary: {{ref "dnsaddr"}}@{{ref "dnsport"}}
+  zonefile: "/var/lib/unbound/zones/{{ref "dnszone"}}.zone"
+  for-downstream: yes
+  for-upstream: yes
+  fallback-enabled: no
+{{- range networks}}{{range .reverse_zones}}
+auth-zone:
+  name: "{{.}}."
+  primary: {{ref "dnsaddr"}}@{{ref "dnsport"}}
+  zonefile: "/var/lib/unbound/zones/{{.}}.zone"
+  for-downstream: yes
+  for-upstream: yes
+  fallback-enabled: no
+{{- end}}{{end}}
