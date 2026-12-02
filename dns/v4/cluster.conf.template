@@ -4,7 +4,7 @@
 # answers, and the zones it transfers from the om daemon of its node.
 server:
 {{- range split (ref "dns")}}
-  interface: {{.}}@{{ref "env.port"}}
+  interface: {{.}}@{{ref "dnsnotifyport"}}
   access-control: {{.}} allow
 {{- end}}
 {{- range networks}}{{if .network}}
@@ -25,7 +25,7 @@ server:
 # in the tmpfs of the service.
 auth-zone:
   name: "{{ref "dnszone"}}."
-  primary: {{ref "env.primary"}}
+  primary: {{ref "dnsaddr"}}@{{ref "dnsport"}}
   zonefile: "/var/lib/unbound/zones/{{ref "dnszone"}}.zone"
   for-downstream: yes
   for-upstream: yes
@@ -33,7 +33,7 @@ auth-zone:
 {{- range networks}}{{range .reverse_zones}}
 auth-zone:
   name: "{{.}}."
-  primary: {{ref "env.primary"}}
+  primary: {{ref "dnsaddr"}}@{{ref "dnsport"}}
   zonefile: "/var/lib/unbound/zones/{{.}}.zone"
   for-downstream: yes
   for-upstream: yes
