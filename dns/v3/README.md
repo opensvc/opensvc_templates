@@ -1,13 +1,13 @@
 # Cluster nameservers
 
-Legacy: from v3.0.0-rc73, the om daemon no longer serves the zones on the
+Legacy: from v3.0.0-rc76, the om daemon no longer serves the zones on the
 pdns backend socket this generation reads, and its nameservers answer no
 cluster name. Deploy the [v4 generation](../v4/README.md), Unbound fed by
 the om daemons, before upgrading the agents, and purge this one.
 
 | Minimum OpenSVC version | Minimum grant to deploy |
 | --- | --- |
-| v3.0.0-rc71 to rc72 | root: the nameservers run in the host network namespace |
+| v3.0.0-rc71 to rc75 | root: the nameservers run in the host network namespace |
 
 Every node needs this version: the recursor forwards the reverse zones of
 the cluster networks, which the agent serves and gives the install

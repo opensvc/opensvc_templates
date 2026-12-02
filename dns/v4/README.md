@@ -1,6 +1,6 @@
 # Cluster nameservers, v4: Unbound fed by the om daemons
 
-Requires OpenSVC v3.0.0-rc73 or later: the om daemons serve the zones, and
+Requires OpenSVC v3.0.0-rc76 or later: the om daemons serve the zones, and
 the template reads the zone with the `{dnszone}` reference.
 
 Each node runs Unbound, from the
@@ -15,20 +15,22 @@ upgrade of the daemons, all at once included, does not stop the resolution.
 
 The `env` section of the service:
 
-* `port`: the port Unbound answers on, at the addresses of `cluster.dns`, 53
-  by default.
-* `primary`: the om daemon of the node, as `<addr>@<port>`, its
-  `listener.dns_addr` and `listener.dns_port`, `127.0.0.1@953` by default.
 * `image`: the Unbound image, by tag and digest: a tag can be pushed again,
   a digest can not.
+
+Unbound transfers the zones from the om daemon of its node at
+`listener.dns_addr` and `listener.dns_port`, `127.0.0.1@953` by default,
+which the template reads through the `{dnsaddr}` and `{dnsport}` references:
+a change of the port in the cluster configuration needs no change here.
 
 Unbound runs as the uid of `listener.dns_uid`, the cluster configuration
 setting it, the user the om daemons serve the zones to beside root, and with
 the group of the same id: 64953 by default, the `opensvc-dns` user of the
 image. An image running Unbound as another user needs its uid there.
 
-The om daemons notify Unbound of each change on `listener.dns_notify_port`,
-53 by default: a `port` of another value needs the same value there.
+Unbound answers on `listener.dns_notify_port`, 53 by default, at the
+addresses of `cluster.dns`, the port the om daemons notify it of each change
+on, which the template reads through the `{dnsnotifyport}` reference.
 
 Unbound runs in the host network namespace, unprivileged, with the
 `NET_BIND_SERVICE` capability alone, the only container of the service, on
@@ -59,7 +61,8 @@ daemon: they list every name and address of the cluster.
 
 ## Configuration
 
-The keys of the `system/cfg/dns` cfg, installed in the tmpfs at each start:
+The keys of the `system/cfg/dns` cfg, installed in the tmpfs at each start,
+and again when a key changes:
 
 * `unbound.conf`: the settings common to every cluster, installed as it is,
   at `/srv/{fqdn}/etc/unbound.conf`.
@@ -78,11 +81,28 @@ om system/cfg/dns key add --name unbound.d/forward.conf --value 'forward-zone:
   name: "."
   forward-addr: 192.0.2.53
 '
-om system/svc/dns restart
 ```
 
 A key of `unbound.d` is a template too: write a `{{` of the Unbound syntax
 as `{{"{{"}}`.
+
+## Changes
+
+Unbound reloads its configuration, by the HUP the install sends it, when an
+install changes a file: a key changed, or the cluster configuration, which
+the `refresh` task installs the files again on, as a network added, the range
+of one changed, `cluster.dns_reverse`, `cluster.dns_zone`,
+`listener.dns_addr` or `listener.dns_port`. A reload empties the cache of
+Unbound and holds its answers for a moment, under 0.1s with the zones of a
+small cluster.
+
+A reload keeps the addresses and the port Unbound listens on: after a change
+of `cluster.dns` or of `listener.dns_notify_port`, restart the service, one
+node at a time, so the clients ask the other nameservers meanwhile:
+
+```
+om system/svc/dns instance restart --node <node>
+```
 
 ## Deploy
 
