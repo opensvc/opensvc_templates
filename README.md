@@ -22,6 +22,10 @@ This project contains templates for the OpenSVC infrastructure services:
 
   An identity and access management server, OpenID Connect and SAML, with its postgres database and its dumps. A step by step tutorial. Deployed by an admin of a namespace.
 
+* authentik
+
+  An identity provider, OAuth2, OpenID Connect and SAML, with its postgres database and its dumps, in a pod held by the signed pause image of kubernetes. A step by step tutorial. Deployed by an admin of a namespace.
+
 * dns
 
   The in-cluster nameserver serving the backend networks ip addresses of services.
