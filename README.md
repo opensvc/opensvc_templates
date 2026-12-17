@@ -18,6 +18,10 @@ This project contains templates for the OpenSVC infrastructure services:
 
   A git forge with its postgres database and an actions runner, the runner and the docker engine of its jobs in a pod of their own. A step by step tutorial. Deployed by an admin of a namespace.
 
+* keycloak
+
+  An identity and access management server, OpenID Connect and SAML, with its postgres database and its dumps. A step by step tutorial. Deployed by an admin of a namespace.
+
 * dns
 
   The in-cluster nameserver serving the backend networks ip addresses of services.
