@@ -43,6 +43,17 @@ configuration and the copies of the zones live in a tmpfs of the service, at
 `/srv/{fqdn}`: a copy lives as long as the service runs on the node, through
 restarts and upgrades of the om daemon.
 
+The service has a negative priority, `priority = -1`: from v3.0.3, the om
+daemon starts it whatever the number of actions running on the node, as the
+starts waiting for their dns record, with `wait_dns`, hold the
+`node.max_parallel` slots until a nameserver answers. Deploying it needs the
+root grant. An earlier version starts it first among the actions waiting for
+a slot. On a service deployed before, set it with:
+
+```
+om system/svc/dns config update --set priority=-1
+```
+
 ## Trust
 
 Unbound takes the zones from whoever answers on the port of the om daemon,
