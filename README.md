@@ -26,6 +26,10 @@ This project contains templates for the OpenSVC infrastructure services:
 
   An identity provider, OAuth2, OpenID Connect and SAML, with its postgres database and its dumps, in a pod held by the signed pause image of kubernetes. A step by step tutorial. Deployed by an admin of a namespace.
 
+* wireguard
+
+  A WireGuard tunnel, its server and its clients each a service of a single instance: set up at the start, cut at the stop, its remote, handshakes and traffic in the status. A step by step tutorial. Deployed by root.
+
 * dns
 
   The in-cluster nameserver serving the backend networks ip addresses of services.
